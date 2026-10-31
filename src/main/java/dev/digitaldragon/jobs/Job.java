@@ -47,7 +47,7 @@ public abstract class Job {
 
     @Getter
     @Setter
-    private JobStatus status = JobStatus.QUEUED;
+    private volatile JobStatus status = JobStatus.QUEUED;
     /**
      * The URL of the logs for the job. Returns null if the job has not yet completed or there was an error uploading logs.
      */

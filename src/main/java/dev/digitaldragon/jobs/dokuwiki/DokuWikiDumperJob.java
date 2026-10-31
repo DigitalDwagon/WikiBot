@@ -113,7 +113,7 @@ public class DokuWikiDumperJob extends Job {
             WikiBot.getBus().post(new JobAbortEvent(this));
             return true;
         }
-        if (runningTask.equals("Dump")) {
+        if ("Dump".equals(runningTask) && downloadCommand != null && downloadCommand.getProcess() != null) {
             this.setStatus(JobStatus.ABORTED);
             log("----- Bot: Aborting task " + runningTask + " -----");
             downloadCommand.getProcess().descendants().forEach(ProcessHandle::destroyForcibly);

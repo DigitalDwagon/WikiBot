@@ -146,7 +146,8 @@ public class WikiTeam3Job extends Job {
             WikiBot.getBus().post(new JobAbortEvent(this));
             return true;
         }
-        if (!runningTask.equals("UploadMediaWiki")) {
+        if (runningTask != null && !runningTask.equals("UploadMediaWiki")
+                && downloadCommand != null && downloadCommand.getProcess() != null) {
             this.setStatus(JobStatus.ABORTED);
             log("----- Bot: Aborting task " + runningTask + " -----");
             downloadCommand.getProcess().descendants().forEach(ProcessHandle::destroyForcibly);
