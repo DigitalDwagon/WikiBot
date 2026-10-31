@@ -21,6 +21,7 @@ public class JobManager {
 
     private static final int MAX_CONCURRENCY = 30;
     private static final ExecutorService executorService = Executors.newFixedThreadPool(MAX_CONCURRENCY);
+    private static final Object lock = new Object();
     private static final Map<String, Job> jobs = new HashMap<>();
     private static final List<String> pendingJobs = new ArrayList<>();
     private static final List<String> runningJobs = new ArrayList<>();
@@ -42,11 +43,13 @@ public class JobManager {
      * @param job the job to be submitted
      */
     public static void submit(Job job) {
-        job.setQueueTime(Instant.now());
-        jobs.put(job.getId(), job);
-        WikiBot.getBus().post(new JobQueuedEvent(job));
-        pendingJobs.add(job.getId());
-        launchJobs();
+        synchronized (lock) {
+            job.setQueueTime(Instant.now());
+            jobs.put(job.getId(), job);
+            WikiBot.getBus().post(new JobQueuedEvent(job));
+            pendingJobs.add(job.getId());
+            launchJobs();
+        }
     }
 
     /**
@@ -56,9 +59,11 @@ public class JobManager {
      * @return {@code true} if the job was successfully aborted, {@code false} otherwise
      */
     public static boolean abort(String id) {
-        Job job = jobs.get(id);
-        if (job != null && (job.isRunning() || job.getStatus() == JobStatus.QUEUED)) {
-            return job.abort();
+        synchronized (lock) {
+            Job job = jobs.get(id);
+            if (job != null && (job.isRunning() || job.getStatus() == JobStatus.QUEUED)) {
+                return job.abort();
+            }
         }
 
         return false;
@@ -71,7 +76,9 @@ public class JobManager {
      * @return the job with the given id, or {@code null} if no such job exists
      */
     public static Job get(String id) {
-        return jobs.get(id);
+        synchronized (lock) {
+            return jobs.get(id);
+        }
     }
 
     /**
@@ -80,7 +87,9 @@ public class JobManager {
      * @return a list of running jobs, or an empty list if no running jobs exist
      */
     public static List<Job> getRunningJobs() {
-        return jobs.values().stream().filter(Job::isRunning).collect(Collectors.toList());
+        synchronized (lock) {
+            return jobs.values().stream().filter(Job::isRunning).collect(Collectors.toList());
+        }
     }
 
     /**
@@ -89,34 +98,40 @@ public class JobManager {
      * @return a list of queued jobs, or an empty list if no queued jobs exist
      */
     public static List<Job> getQueuedJobs() {
-        return jobs.values().stream().filter(job -> job.getStatus() == JobStatus.QUEUED).collect(Collectors.toList());
+        synchronized (lock) {
+            return jobs.values().stream().filter(job -> job.getStatus() == JobStatus.QUEUED).collect(Collectors.toList());
+        }
     }
 
     public static List<Job> getJobs() {
-        return new ArrayList<>(jobs.values());
+        synchronized (lock) {
+            return new ArrayList<>(jobs.values());
+        }
     }
 
     public static void launchJobs() {
-        if (pendingJobs.isEmpty() || runningJobs.size() >= MAX_CONCURRENCY) return;
+        synchronized (lock) {
+            if (pendingJobs.isEmpty() || runningJobs.size() >= MAX_CONCURRENCY) return;
 
-        List<String> jobsToLaunch = new ArrayList<>(pendingJobs);
-        jobsToLaunch.sort(Comparator
-                .comparingInt((String jobId) -> {
-                    Queue queue = WikiBot.getQueueManager().getQueue(get(jobId).getMeta().getQueue());
-                    if (queue != null) return queue.getPriority();
-                    return 0;
-                })
-                .reversed()
-                .thenComparing(jobId -> get(jobId).getQueueTime(),
-                        Comparator.nullsLast(Comparator.naturalOrder())));
+            List<String> jobsToLaunch = new ArrayList<>(pendingJobs);
+            jobsToLaunch.sort(Comparator
+                    .comparingInt((String jobId) -> {
+                        Queue queue = WikiBot.getQueueManager().getQueue(get(jobId).getMeta().getQueue());
+                        if (queue != null) return queue.getPriority();
+                        return 0;
+                    })
+                    .reversed()
+                    .thenComparing(jobId -> get(jobId).getQueueTime(),
+                            Comparator.nullsLast(Comparator.naturalOrder())));
 
-        for (String jobId : jobsToLaunch) {
-            Queue queue = WikiBot.getQueueManager().getQueue(get(jobId).getMeta().getQueue());
-            if (queue == null) continue;
-            if (getRunningJobsInQueue(queue.getName()) >= queue.getConcurrency()) continue;
-            if (runningJobs.size() >= MAX_CONCURRENCY) break;
+            for (String jobId : jobsToLaunch) {
+                Queue queue = WikiBot.getQueueManager().getQueue(get(jobId).getMeta().getQueue());
+                if (queue == null) continue;
+                if (getRunningJobsInQueue(queue.getName()) >= queue.getConcurrency()) continue;
+                if (runningJobs.size() >= MAX_CONCURRENCY) break;
 
-            startJob(jobId);
+                startJob(jobId);
+            }
         }
     }
 
@@ -134,30 +149,39 @@ public class JobManager {
                 job.setStatus(JobStatus.FAILED);
                 WikiBot.getBus().post(new JobFailureEvent(job));
             } finally {
-                runningJobs.remove(jobId);
-                if (job.getStatus() == JobStatus.RUNNING) {
-                    job.setStatus(JobStatus.FAILED);
+                synchronized (lock) {
+                    runningJobs.remove(jobId);
+                    if (job.getStatus() == JobStatus.RUNNING) {
+                        job.setStatus(JobStatus.FAILED);
+                    }
+                    launchJobs();
                 }
-                launchJobs();
             }
         });
     }
 
     public static int getRunningJobsInQueue(String queue) {
-        queue = queue.toLowerCase();
-        int running = 0;
-        for (String jobId : runningJobs) {
-            if (get(jobId).getMeta().getQueue().equals(queue)) running++;
+        synchronized (lock) {
+            queue = queue.toLowerCase();
+            int running = 0;
+            for (String jobId : runningJobs) {
+                Job job = jobs.get(jobId);
+                if (job != null && job.getMeta().getQueue().equals(queue)) running++;
+            }
+            return running;
         }
-        return running;
     }
 
     public static void submitJobDbOnly(Job job) {
-        jobs.put(job.getId(), job);
+        synchronized (lock) {
+            jobs.put(job.getId(), job);
+        }
     }
 
     public static void clearDb(String jobId) {
-        jobs.remove(jobId);
+        synchronized (lock) {
+            jobs.remove(jobId);
+        }
     }
 
 }
