@@ -125,6 +125,7 @@ public class DiscordCommandListener extends ListenerAdapter {
     public void onPokeSlashCommandInteraction(@NotNull SlashCommandInteractionEvent event) {
         if (!WikiBot.getConfig().getIrcConfig().isEnabled()) {
             event.reply("IRC module is disabled!").setEphemeral(true).queue();
+            return;
         }
 
         IRCClient.reconnect();
