@@ -27,6 +27,8 @@ import org.slf4j.LoggerFactory;
 import java.io.File;
 import java.io.IOException;
 import java.net.URLEncoder;
+import java.net.URI;
+import java.net.MalformedURLException;
 import java.nio.file.Files;
 import java.text.ParseException;
 import java.util.*;
@@ -59,7 +61,12 @@ public class IRCCommandListener {
         });
 
         commands.put("check", () -> {
-            String reply = URLEncoder.encode(message);
+            String reply;
+            try {
+                reply = URLEncoder.encode(URI.create(message).toURL().getHost());
+            } catch (MalformedURLException|java.lang.IllegalArgumentException ex) {
+                reply = URLEncoder.encode(message);
+            }
             String url = "https://archive.org/search?query=originalurl%3A%28%2A" + reply + "%2A%29";
             channel.sendMessage(nick + ": " + url);
         });
