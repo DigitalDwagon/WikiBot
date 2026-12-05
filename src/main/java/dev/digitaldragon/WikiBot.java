@@ -76,6 +76,11 @@ public class WikiBot {
             System.exit(1);
         }
 
+        if (config.getDataLocationsConfig().jobsDirectory() == null || config.getDataLocationsConfig().doneDirectory() == null) {
+            logger.error("Jobs directory or done directory is null. Please set both options in config.json");
+            System.exit(1);
+        }
+
         if (config.sentryConfig.isEnabled()) {
             Sentry.init(options -> {
                 options.setDsn(config.sentryConfig.dsn());

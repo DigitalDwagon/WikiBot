@@ -22,7 +22,6 @@ import java.util.Optional;
 @Getter
 public class PukiWikiDumperJob extends Job {
     private String runningTask = null;
-    private final File directory;
     private transient RunCommand downloadCommand = null;
     private transient RunCommand uploadCommand = null;
     private PukiWikiDumperArgs args;
@@ -34,9 +33,6 @@ public class PukiWikiDumperJob extends Job {
         this.args = args;
         this.meta = meta;
         this.id = id;
-
-        this.directory = new File("jobs/" + id + "/");
-        this.directory.mkdirs();
     }
 
     public PukiWikiDumperJob(String unparsedArgs, JobMeta meta) throws JobLaunchException, ParseException {
@@ -47,7 +43,7 @@ public class PukiWikiDumperJob extends Job {
     }
 
     protected JobResult execute() {
-        WikiBot.getLogFiles().setLogFile(this, new File(directory, "log.txt"));
+        WikiBot.getLogFiles().setLogFile(this, new File(this.directory, "log.txt"));
 
         List<String> dumpArgs = args.get();
         File runDir = directory;

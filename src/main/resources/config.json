@@ -53,5 +53,9 @@
     "enabled": false,
     "dsn": "",
     "environment": "prod"
+  },
+  "dataLocations": {
+    "jobsDirectory": "jobs",
+    "doneDirectory": "jobs-done"
   }
 }

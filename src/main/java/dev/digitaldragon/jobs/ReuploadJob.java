@@ -14,7 +14,6 @@ import java.util.List;
 @Getter
 public class ReuploadJob extends Job {
     private String runningTask = null;
-    private File directory = null;
     private transient RunCommand uploadCommand = null;
     private final String targetId;
     private boolean aborted = false;
@@ -25,8 +24,6 @@ public class ReuploadJob extends Job {
         this.meta = meta;
         this.targetId = targetId;
         // non-input params
-        this.directory = new File("jobs/" + id + "/");
-        this.directory.mkdirs();
 
         if (this.meta.getExplain().isEmpty()) {
             meta.setExplain("Reupload job " + targetId);

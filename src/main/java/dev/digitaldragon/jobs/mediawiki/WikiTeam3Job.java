@@ -21,7 +21,6 @@ import java.util.Optional;
 @Getter
 public class WikiTeam3Job extends Job {
     private String runningTask = null;
-    private File directory;
 
     private transient RunCommand downloadCommand = null;
     private transient RunCommand uploadCommand = null;
@@ -40,9 +39,6 @@ public class WikiTeam3Job extends Job {
 
         this.args = args;
         this.meta = meta;
-
-        this.directory = new File("jobs/" + id + "/");
-        this.directory.mkdirs();
     }
 
     public WikiTeam3Job(String unparsedArgs, JobMeta meta) throws JobLaunchException, ParseException {

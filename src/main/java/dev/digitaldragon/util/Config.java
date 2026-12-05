@@ -3,6 +3,9 @@ package dev.digitaldragon.util;
 import com.google.gson.annotations.SerializedName;
 import lombok.Getter;
 
+import javax.annotation.Nullable;
+import javax.validation.constraints.NotNull;
+import java.io.File;
 import java.util.Optional;
 
 @Getter
@@ -27,7 +30,8 @@ public class Config {
     public ScriptConfig scriptConfig;
     @SerializedName("sentry")
     public SentryConfig sentryConfig;
-
+    @SerializedName("dataLocations")
+    public DataLocationsConfig dataLocationsConfig;
 
     public record TelegramConfig(@SerializedName("enabled") boolean isEnabled, String token, String channelId, Long creatorId, String username) {}
     public record DiscordConfig(@SerializedName("enabled") boolean isEnabled, String token, String channelId, Optional<String> successChannel, Optional<String> failureChannel) {}
@@ -40,4 +44,5 @@ public class Config {
     public record UploadConfig(String collection, boolean offloadEnabled, String offloadServer, String transferProvider) {}
     public record ScriptConfig(String pythonPath) {}
     public record SentryConfig(@SerializedName("enabled") boolean isEnabled, String dsn, String environment) {}
+    public record DataLocationsConfig(@NotNull File jobsDirectory, @NotNull File doneDirectory, @Nullable File dartboardDirectory) {}
 }

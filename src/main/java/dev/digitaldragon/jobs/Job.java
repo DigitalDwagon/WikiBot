@@ -67,6 +67,15 @@ public abstract class Job {
     private String archiveUrl = null;
 
 
+    /**
+     * The directory where the job files are stored, or null if it does not exist.
+     */
+    @Getter
+    @Nullable
+    protected File directory = null;
+
+
+
 
     /**
      * The raw job code.
@@ -97,12 +106,6 @@ public abstract class Job {
      * @return a list of all tasks of the job as a List of Strings.
      */
     public abstract List<String> getAllTasks();
-    /**
-     * Returns the directory where the job files are stored.
-     *
-     * @return the directory where the job files are stored as a File object.
-     */
-    public abstract File getDirectory();
 
     /**
      * Gets the job's metadata.
@@ -121,6 +124,11 @@ public abstract class Job {
         WikiBot.getBus().post(new JobRunningEvent(this));
 
         log("wikibot v" + WikiBot.getVersion() + " job " + getId());
+
+        this.directory = new File(WikiBot.getConfig().getDataLocationsConfig().jobsDirectory(), this.id);
+        if (!this.directory.mkdirs()) {
+            throw new RuntimeException("Unable to create job directory " + this.directory.getAbsolutePath());
+        }
 
         JobResult result;
         try {
