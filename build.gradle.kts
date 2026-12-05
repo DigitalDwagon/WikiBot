@@ -7,7 +7,7 @@ plugins {
     `maven-publish`
     id("com.gradleup.shadow") version "9.6.1"
     id("io.freefair.lombok") version "9.5.0"
-    kotlin("jvm") version "2.2.0"
+    kotlin("jvm") version "2.4.21"
 }
 
 repositories {
@@ -16,8 +16,8 @@ repositories {
 }
 
 dependencies {
-    implementation(platform("com.google.cloud:libraries-bom:26.91.0"))
-    implementation("com.google.cloud:google-cloud-storage:2.77.0")
+    implementation(platform("com.google.cloud:libraries-bom:26.92.0"))
+    implementation("com.google.cloud:google-cloud-storage:2.78.0")
     implementation("net.dv8tion:JDA:5.5.0")
     // https://mvnrepository.com/artifact/org.kitteh.irc/client-lib
     implementation("org.kitteh.irc:client-lib:9.0.0")
@@ -92,6 +92,9 @@ tasks {
     shadowJar {
         archiveFileName.set("WikiBot-$version-shadow.jar")
         manifest.attributes["Main-Class"] = "dev.digitaldragon.WikiBot"
+        filesMatching("META-INF/*.kotlin_module") {
+            duplicatesStrategy = DuplicatesStrategy.INCLUDE
+        }
     }
     javadoc {
         options.encoding = UTF_8.name() // We want UTF-8 for everything
