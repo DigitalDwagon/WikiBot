@@ -26,9 +26,9 @@ import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.io.IOException;
-import java.net.URLEncoder;
-import java.net.URI;
 import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URLEncoder;
 import java.nio.file.Files;
 import java.text.ParseException;
 import java.util.*;
@@ -265,6 +265,11 @@ public class IRCCommandListener {
                 checkUserPermissions(channel, user, true);
             } catch (UserErrorException e) {
                 channel.sendMessage(user.getNick() + ": " + e.getMessage());
+            }
+
+            if (message == null || message.isBlank()) {
+                channel.sendMessage(user.getNick() + ": Incomplete command. Usage: !reupload <job ID>");
+                return;
             }
 
             Job job = new ReuploadJob(nick, UUID.randomUUID().toString(), message);

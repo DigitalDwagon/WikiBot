@@ -20,6 +20,10 @@ public class ReuploadJob extends Job {
     private JobMeta meta;
 
     public ReuploadJob(JobMeta meta, String id, String targetId) {
+        if (targetId == null || targetId.isBlank()) {
+            throw new JobLaunchException("reupload target job ID must not be blank!");
+        }
+
         this.id = id;
         this.meta = meta;
         this.targetId = targetId;
