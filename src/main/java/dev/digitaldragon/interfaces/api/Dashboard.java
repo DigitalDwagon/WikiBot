@@ -13,8 +13,17 @@ import static dev.digitaldragon.interfaces.api.JavalinAPI.app;
 public class Dashboard {
     public static void register() {
         help();
-        index();
+        oldDashboard();
+        dashboard();
         newDashboard();
+    }
+
+    public static void newDashboard() {
+        app.get("/new", (ctx) -> {
+           ctx.res().setHeader("Location", "/");
+           ctx.res().setStatus(302);
+           ctx.result("");
+        });
     }
 
     public static void help() {
@@ -27,10 +36,10 @@ public class Dashboard {
 
 
     @SneakyThrows
-    private static void index() {
-        InputStream stream = Dashboard.class.getClassLoader().getResourceAsStream("dashboard.html");
+    private static void oldDashboard() {
+        InputStream stream = Dashboard.class.getClassLoader().getResourceAsStream("old-dashboard.html");
         String content = new String(stream.readAllBytes());
-        app.get("/", (ctx) -> {
+        app.get("/old", (ctx) -> {
             ctx.res().setContentType("text/html");
             List<Job> queued_jobs = JobManager.getQueuedJobs();
             StringBuilder queued_cards = new StringBuilder();
@@ -51,10 +60,10 @@ public class Dashboard {
     }
 
     @SneakyThrows
-    private static void newDashboard() {
+    private static void dashboard() {
         InputStream stream = Dashboard.class.getClassLoader().getResourceAsStream("new-dashboard.html");
         String content = new String(stream.readAllBytes());
-        app.get("/new", (ctx) -> {
+        app.get("/", (ctx) -> {
             ctx.res().setContentType("text/html");
             ctx.result(content);
         });
