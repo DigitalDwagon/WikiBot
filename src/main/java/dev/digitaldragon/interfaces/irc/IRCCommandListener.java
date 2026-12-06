@@ -200,6 +200,7 @@ public class IRCCommandListener {
         commands.put("explain", () -> {
             if (message == null) {
                 channel.sendMessage(nick + ": Incomplete command. Usage: !explain <job ID> [new explanation]");
+                return;
             }
 
             String[] split = message.split(" ", 2);
@@ -265,6 +266,7 @@ public class IRCCommandListener {
                 checkUserPermissions(channel, user, true);
             } catch (UserErrorException e) {
                 channel.sendMessage(user.getNick() + ": " + e.getMessage());
+                return;
             }
 
             if (message == null || message.isBlank()) {
@@ -339,6 +341,7 @@ public class IRCCommandListener {
                 checkUserPermissions(channel, user, false);
             } catch (UserErrorException e) {
                 channel.sendMessage(user.getNick() + ": " + e.getMessage());
+                return;
             }
 
             double newDelay;
