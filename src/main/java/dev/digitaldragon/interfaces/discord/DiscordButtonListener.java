@@ -1,5 +1,6 @@
 package dev.digitaldragon.interfaces.discord;
 
+import dev.digitaldragon.WikiBot;
 import dev.digitaldragon.jobs.Job;
 import dev.digitaldragon.jobs.JobManager;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
@@ -20,6 +21,12 @@ public class DiscordButtonListener extends ListenerAdapter {
     private void onAbortButton(ButtonInteractionEvent event) {
         String jobId = event.getButton().getId().split("_")[1];
         Job job = JobManager.get(jobId);
+
+        if (!WikiBot.getDiscordClient().userHasPermission(event.getUser())) {
+            event.reply("Sorry, you don't have permission to do that.").queue();
+            return;
+        }
+
         if (job == null) {
             event.reply("Job not found").setEphemeral(true).queue();
             return;

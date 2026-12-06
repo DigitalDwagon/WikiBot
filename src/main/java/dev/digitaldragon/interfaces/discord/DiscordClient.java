@@ -14,6 +14,7 @@ import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
 import net.dv8tion.jda.api.OnlineStatus;
 import net.dv8tion.jda.api.entities.Guild;
+import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.entities.emoji.Emoji;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
@@ -30,6 +31,23 @@ import java.util.*;
 import java.util.List;
 
 public class DiscordClient {
+    private static final String[] PERMITTED_ROLES = {
+            "1195125742653149294", // Miraheze: MediaWiki Support Volunteers
+            "834935892166574130", // Miraheze: Discord Moderators
+            "803977072875405422", // Miraheze: Discord Administrators
+            "1019837414035959849", // Miraheze: Wiki Creators
+            "407534159909748746", // Miraheze: Site Reliability Engineers
+            "407534772542242816", // Miraheze: Stewards
+            "407534909746577418", // Miraheze: MediaWiki Engineers
+            "1237117175555297413", // Miraheze: Technology Team
+            "1112838174071324744", // !digiserver: wikibot
+    };
+
+    private static final String[] PERMITTED_USERS = {
+            "287696585142304769", // digitaldragon
+    };
+
+
     @Getter
     private JDA instance;
     @Getter
@@ -208,7 +226,22 @@ public class DiscordClient {
         return Optional.empty();
     }
 
+    public boolean userHasPermission(User user) {
+        for (String allowedUser : PERMITTED_USERS) {
+            if (user.getId().equals(allowedUser)) {
+                return true;
+            }
+        }
 
-
-
+        for (var guild : WikiBot.getDiscordClient().getInstance().getGuilds()) {
+            for (String role : PERMITTED_ROLES) {
+                Member member = guild.getMember(user);
+                if (member == null) continue;
+                if (member.getRoles().stream().anyMatch(r -> r.getId().equals(role))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
 }
