@@ -20,8 +20,6 @@ import java.util.Optional;
  */
 @Getter
 public class WikiTeam3Job extends Job {
-    private String runningTask = null;
-
     private transient RunCommand downloadCommand = null;
     private transient RunCommand uploadCommand = null;
     private transient RunCommand itemCommand = null;

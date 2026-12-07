@@ -74,6 +74,13 @@ public abstract class Job {
     @Nullable
     protected File directory = null;
 
+    /**
+     * The currently running task of the job.
+     */
+    @Getter
+    @Nullable
+    protected String runningTask = null;
+
 
 
 
@@ -94,12 +101,6 @@ public abstract class Job {
      * @return the type of the job as a JobType object.
      */
     public abstract JobType getType();
-    /**
-     * Returns the running task of the job.
-     *
-     * @return the running task of the job as a String.
-     */
-    public abstract String getRunningTask();
     /**
      * Returns a list of all tasks of the job.
      *

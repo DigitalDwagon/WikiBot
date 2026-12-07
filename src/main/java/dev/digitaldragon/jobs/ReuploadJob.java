@@ -13,7 +13,6 @@ import java.util.List;
  */
 @Getter
 public class ReuploadJob extends Job {
-    private String runningTask = null;
     private transient RunCommand uploadCommand = null;
     private final String targetId;
     private boolean aborted = false;

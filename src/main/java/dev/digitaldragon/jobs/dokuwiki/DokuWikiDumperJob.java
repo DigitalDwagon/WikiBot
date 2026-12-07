@@ -21,7 +21,6 @@ import java.util.Optional;
  */
 @Getter
 public class DokuWikiDumperJob extends Job {
-    private String runningTask = null;
     private transient RunCommand downloadCommand = null;
     private transient RunCommand uploadCommand = null;
     private DokuWikiDumperArgs args;
