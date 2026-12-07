@@ -20,7 +20,7 @@ dependencies {
 
     implementation(platform("com.google.cloud:libraries-bom:26.92.0"))
     implementation("com.google.cloud:google-cloud-storage:2.78.0")
-    implementation("net.dv8tion:JDA:5.5.0")
+    implementation("net.dv8tion:JDA:6.7.0")
     // https://mvnrepository.com/artifact/org.kitteh.irc/client-lib
     implementation("org.kitteh.irc:client-lib:9.0.0")
     implementation("com.google.code.gson:gson:2.14.0")
