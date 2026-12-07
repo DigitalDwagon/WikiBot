@@ -9,7 +9,6 @@ import dev.digitaldragon.db.SqliteManager;
 import dev.digitaldragon.interfaces.api.JavalinAPI;
 import dev.digitaldragon.interfaces.discord.DiscordClient;
 import dev.digitaldragon.interfaces.irc.IRCClient;
-import dev.digitaldragon.interfaces.telegram.TelegramClient;
 import dev.digitaldragon.jobs.CleanupListener;
 import dev.digitaldragon.jobs.JobManager;
 import dev.digitaldragon.jobs.LogFiles;
@@ -95,7 +94,6 @@ public class WikiBot {
 
         IRCClient.enable();
         DiscordClient.enable();
-        TelegramClient.enable();
         logFiles = new LogFiles();
         bus.register(logFiles);
         bus.register(new CleanupListener());

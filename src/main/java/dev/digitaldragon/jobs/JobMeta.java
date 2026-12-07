@@ -35,7 +35,6 @@ public class JobMeta {
     public enum JobPlatform {
         DISCORD,
         IRC,
-        TELEGRAM,
         API,
         UNKNOWN
     }

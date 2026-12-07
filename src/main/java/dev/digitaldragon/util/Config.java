@@ -2,16 +2,14 @@ package dev.digitaldragon.util;
 
 import com.google.gson.annotations.SerializedName;
 import lombok.Getter;
+import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
-import javax.validation.constraints.NotNull;
 import java.io.File;
 import java.util.Optional;
 
 @Getter
 public class Config {
-    @SerializedName("telegram")
-    public TelegramConfig telegramConfig;
     @SerializedName("discord")
     public DiscordConfig discordConfig;
     @SerializedName("dashboard")
@@ -33,7 +31,6 @@ public class Config {
     @SerializedName("dataLocations")
     public DataLocationsConfig dataLocationsConfig;
 
-    public record TelegramConfig(@SerializedName("enabled") boolean isEnabled, String token, String channelId, Long creatorId, String username) {}
     public record DiscordConfig(@SerializedName("enabled") boolean isEnabled, String token, String channelId, Optional<String> successChannel, Optional<String> failureChannel) {}
     public record DashboardConfig(@SerializedName("enabled") boolean isEnabled, int port) {}
     public record IRCConfig(@SerializedName("enabled") boolean isEnabled, String server, int port, String channel, String nick, String realName, IRCAuthOptions authOptions) {}

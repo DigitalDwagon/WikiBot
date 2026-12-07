@@ -16,6 +16,8 @@ repositories {
 }
 
 dependencies {
+    compileOnly("org.jetbrains:annotations:26.0.1")
+
     implementation(platform("com.google.cloud:libraries-bom:26.92.0"))
     implementation("com.google.cloud:google-cloud-storage:2.78.0")
     implementation("net.dv8tion:JDA:5.5.0")
@@ -40,11 +42,6 @@ dependencies {
     //https://github.com/Badbird5907/Lightning
     //totally non-biased event bus choice and it definitely isn't my friend's
     implementation("net.badbird5907:Lightning:1.1.3-REL")
-
-    // telegram bot api
-    //https://github.com/rubenlagus/TelegramBots
-    implementation("org.telegram:telegrambots:6.9.7.1")
-    implementation("org.telegram:telegrambots-abilities:6.9.7.1")
 
     //loggers
     // https://mvnrepository.com/artifact/org.slf4j/slf4j-api

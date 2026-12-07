@@ -1,11 +1,4 @@
 {
-  "telegram": {
-    "enabled": true,
-    "token": "REQUIRED",
-    "channelId": "REQUIRED",
-    "creatorId": "REQUIRED",
-    "username": "REQUIRED"
-  },
   "discord": {
     "enabled": true,
     "token": "REQUIRED",
